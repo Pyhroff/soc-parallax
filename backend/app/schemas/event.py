@@ -23,6 +23,12 @@ class EventType(str, Enum):
     logon = "logon"
     privilege_use = "privilege_use"
     account_created = "account_created"
+    process_access = "process_access"
+    script_block = "script_block"
+    scheduled_task = "scheduled_task"
+    service_install = "service_install"
+    object_access = "object_access"
+    log_cleared = "log_cleared"
     unknown = "unknown"
 
 
@@ -32,6 +38,8 @@ class ProcessInfo(BaseModel):
     ppid: int | None = None
     parent: str | None = None        # parent image name, e.g. "explorer.exe"
     cmdline: str | None = None
+    image_path: str | None = None    # full image path as logged, e.g. C:\\Windows\\System32\\svchost.exe
+    original_name: str | None = None  # PE OriginalFileName (Sysmon), survives a rename
     hashes: dict[str, str] = Field(default_factory=dict)
 
 

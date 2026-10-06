@@ -12,6 +12,7 @@ dependencies = [
     "neo4j>=5.18",
     "httpx>=0.27",
     "python-evtx>=0.8.0",
+    "lxml>=5.0",
     "pyyaml>=6.0",
     "python-dateutil>=2.9",
     "langgraph>=0.0.40",
@@ -26,7 +27,7 @@ dev = [
 ]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py311"
 
 [tool.ruff.lint]
@@ -37,6 +38,9 @@ target-version = "py311"
 # Pinning the version AND selecting rules explicitly closes both halves of
 # that failure mode, not just one.
 select = ["E", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -49,3 +53,6 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["detect/*.yaml"]
