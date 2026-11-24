@@ -87,3 +87,9 @@ def test_cors_is_not_wildcard():
                                               "Access-Control-Request-Method": "GET"})
     assert r.headers.get("access-control-allow-origin") != "*"
     assert "evil.example" not in r.headers.get("access-control-allow-origin", "")
+
+
+@pytest.mark.parametrize("path", ["/incidents", "/detections"])
+@pytest.mark.parametrize("limit", [0, -1, 1001])
+def test_list_limit_is_bounded(path, limit):
+    assert client.get(f"{path}?limit={limit}", headers=H("analyst-key")).status_code == 422

@@ -94,3 +94,18 @@ def test_rulebook_all_signal_techniques_in_catalog():
         for ref in refs:
             assert ref.technique_id in catalog
             assert ref.tactic != "Unknown"
+
+
+@pytest.mark.parametrize("evidence_word", ["netadapter.exe", "captured", "laptop"])
+def test_claim_words_are_not_matched_inside_other_words(evidence_word):
+    # "apt" inside an evidence token must not license an APT claim ...
+    ev = EVIDENCE + f"\n  - process {evidence_word}"
+    assert not grounding.check("This is an APT intrusion.", ev).ok
+    # ... and a narrative using such a word is not an unsupported "apt" claim.
+    assert grounding.check(f"PowerShell on WS-07 {evidence_word}", ev).ok
+
+
+@pytest.mark.parametrize("text", ["Attributed to APT28.", "Looks like apt-29.", "Data was exfiltrated.",
+                                  "A nation state actor.", "A backdoored binary."])
+def test_inflected_claims_still_need_evidence(text):
+    assert not chk(text).ok

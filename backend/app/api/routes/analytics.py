@@ -41,7 +41,7 @@ def detect_run(min_severity: str = Body("low", embed=True)) -> dict:
 
 
 @router.get("/detections")
-def detections_list(severity: str | None = None, limit: int = Query(100, le=1000)) -> list[dict]:
+def detections_list(severity: str | None = None, limit: int = Query(100, ge=1, le=1000)) -> list[dict]:
     where = "WHERE severity=%s" if severity else ""
     params: tuple = (severity, limit) if severity else (limit,)
     return pg.query(
@@ -59,7 +59,7 @@ def correlate_run() -> dict:
 
 
 @router.get("/incidents")
-def incidents_list(status: str | None = None, limit: int = Query(100, le=1000)) -> list[dict]:
+def incidents_list(status: str | None = None, limit: int = Query(100, ge=1, le=1000)) -> list[dict]:
     where = "WHERE status=%s" if status else ""
     params: tuple = (status, limit) if status else (limit,)
     return pg.query(
