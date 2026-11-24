@@ -40,7 +40,7 @@ export default function GraphPage() {
           value={entity}
           onChange={(e) => setEntity(e.target.value)}
           placeholder="user e.g. ACME\jdoe"
-          className="bg-panel2 border border-edge rounded px-3 py-1.5 text-sm w-72"
+          className="bg-panel2 border border-edge rounded-sm px-3 py-1.5 text-sm w-72"
         />
         <button className="btn">Explore blast radius</button>
         {isFetching && <span className="text-muted text-sm self-center">querying…</span>}

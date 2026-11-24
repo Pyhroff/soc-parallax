@@ -28,10 +28,22 @@ NUM_RE = re.compile(r"(?<![\w.])\d{2,}(?![\w.])")
 HOST_RE = re.compile(r"\b[A-Za-z]{2,}[-_]\d+\b|\b[A-Za-z]{2,}\d{2,}\b")
 ACCOUNT_RE = re.compile(r"\b[\w.-]+\\[\w.$-]+")
 
-CLAIM_WORDS = (
-    "ransomware", "exfiltrat", "data breach", "nation-state", "nation state", "apt",
-    "domain admin", "zero-day", "zero day", "botnet", "backdoor", "wiper", "extortion",
-)
+# Severe claims, matched as whole words (plus plural/inflected forms), so "apt" is not found
+# inside "netadapter.exe" or "captured". Each entry: label -> pattern.
+CLAIMS = {
+    "ransomware": r"ransomware",
+    "exfiltration": r"exfiltrat\w*",
+    "data breach": r"data[\s-]+breach(?:es)?",
+    "nation-state": r"nation[\s-]+states?",
+    "apt": r"apts?|apt[\s-]?\d+",
+    "domain admin": r"domain[\s-]+admin(?:s|istrators?)?",
+    "zero-day": r"zero[\s-]+days?",
+    "botnet": r"botnets?",
+    "backdoor": r"backdoor(?:s|ed)?",
+    "wiper": r"wipers?",
+    "extortion": r"extortion",
+}
+CLAIM_RES = {label: re.compile(rf"(?<![a-z0-9])(?:{pat})(?![a-z0-9])", re.I) for label, pat in CLAIMS.items()}
 
 
 @dataclass
@@ -87,8 +99,7 @@ def check(narrative: str, evidence: str, allowed_techniques: set[str] | None = N
     violations += [f"ungrounded technique: {t}" for t in sorted(nar["techs"] - allowed_techs)]
     violations += [f"ungrounded entity: {e}" for e in sorted(nar["entities"] - ev["entities"])]
     violations += [f"ungrounded number: {x}" for x in sorted(nar["nums"] - ev["nums"])]
-    low_nar, low_ev = narrative.lower(), evidence.lower()
-    for w in CLAIM_WORDS:
-        if w in low_nar and w not in low_ev:
-            violations.append(f"unsupported claim: '{w}'")
+    for label, rx in CLAIM_RES.items():
+        if rx.search(narrative) and not rx.search(evidence):
+            violations.append(f"unsupported claim: '{label}'")
     return GroundingResult(ok=not violations, violations=violations)

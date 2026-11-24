@@ -29,7 +29,7 @@ export default function InvestigationsPage() {
         <select
           value={entityType}
           onChange={(e) => setEntityType(e.target.value as "user" | "host")}
-          className="bg-panel2 border border-edge rounded px-3 py-1.5 text-sm"
+          className="bg-panel2 border border-edge rounded-sm px-3 py-1.5 text-sm"
         >
           <option value="user">user</option>
           <option value="host">host</option>
@@ -37,13 +37,13 @@ export default function InvestigationsPage() {
         <input
           value={entityId}
           onChange={(e) => setEntityId(e.target.value)}
-          className="bg-panel2 border border-edge rounded px-3 py-1.5 text-sm w-64"
+          className="bg-panel2 border border-edge rounded-sm px-3 py-1.5 text-sm w-64"
         />
         <input
           type="number"
           value={hours}
           onChange={(e) => setHours(+e.target.value)}
-          className="bg-panel2 border border-edge rounded px-3 py-1.5 text-sm w-20"
+          className="bg-panel2 border border-edge rounded-sm px-3 py-1.5 text-sm w-20"
         />
         <span className="text-muted text-xs">hours</span>
         <button className="btn">{m.isPending ? "Running…" : "Investigate"}</button>
@@ -79,7 +79,7 @@ export default function InvestigationsPage() {
                 <div className="text-xs text-muted uppercase">Detections</div>
                 <div className="text-2xl font-semibold">{m.data.detection_count}</div>
               </div>
-              <div className="card p-4 flex-[2]">
+              <div className="card p-4 flex-2">
                 <div className="text-xs text-muted uppercase mb-2">Techniques mapped</div>
                 <div className="flex gap-1 flex-wrap">
                   {m.data.techniques.map((t) => <MitrePill key={t.technique_id} id={t.technique_id} name={t.name} />)}

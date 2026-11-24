@@ -30,7 +30,7 @@ export default function PredictionsPage() {
           value={tech}
           onChange={(e) => setTech(e.target.value)}
           placeholder="T1059.001"
-          className="bg-panel2 border border-edge rounded px-3 py-1.5 text-sm w-48"
+          className="bg-panel2 border border-edge rounded-sm px-3 py-1.5 text-sm w-48"
         />
         <button className="btn">Predict next</button>
         {isFetching && <span className="text-muted text-sm self-center">…</span>}
@@ -50,7 +50,7 @@ export default function PredictionsPage() {
           {data?.map((d) => (
             <div key={d.technique_id} className="flex items-center gap-3">
               <div className="w-44"><MitrePill id={d.technique_id} /> <span className="text-xs text-muted">{d.name}</span></div>
-              <div className="flex-1 h-2 bg-panel2 rounded overflow-hidden">
+              <div className="flex-1 h-2 bg-panel2 rounded-sm overflow-hidden">
                 <div className="h-full bg-accent" style={{ width: `${(d.observed / max) * 100}%` }} />
               </div>
               <span className="text-xs text-muted w-10 text-right">{d.observed}×</span>

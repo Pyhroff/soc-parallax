@@ -39,7 +39,7 @@ export default function OverviewPage() {
                     <span className="capitalize">{s}</span>
                     <span className="text-muted">{n}</span>
                   </div>
-                  <div className="h-2 bg-panel2 rounded overflow-hidden">
+                  <div className="h-2 bg-panel2 rounded-sm overflow-hidden">
                     <div
                       className={`h-full bg-sev-${s}`}
                       style={{ width: `${(n / total) * 100}%` }}
@@ -62,7 +62,7 @@ export default function OverviewPage() {
                 <div className="w-44 truncate">
                   <MitrePill id={t.technique_id} /> <span className="text-xs text-muted">{t.name}</span>
                 </div>
-                <div className="flex-1 h-2 bg-panel2 rounded overflow-hidden">
+                <div className="flex-1 h-2 bg-panel2 rounded-sm overflow-hidden">
                   <div className="h-full bg-accent" style={{ width: `${(t.n / maxTech) * 100}%` }} />
                 </div>
                 <span className="text-xs text-muted w-6 text-right">{t.n}</span>

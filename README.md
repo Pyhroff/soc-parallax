@@ -155,11 +155,11 @@ data/       sample datasets (provenance in data/README.md)
 
 - **Rule-based MITRE mapping**, not LLM — the repository maintains a reviewed subset of ATT&CK mappings; it is not a copy of the live ATT&CK catalog.
 - **Attributable scoring** - `score = Σ(weight × signal)`, every point traceable.
-- **Grounding guard** - narratives may only cite IPs/techniques in the evidence.
+- **Grounding guard** - narratives may only cite IPs, techniques, hosts, accounts and numbers that are in the evidence, and severe claims (ransomware, APT, exfiltration, ...) only when the evidence makes them as whole words.
 - **Local LLM by default** — Ollama is the default narrative backend, so telemetry can stay on-prem; deployment should still verify that `OLLAMA_URL` points only to an approved endpoint.
 - **Deterministic workflow** - a fixed LangGraph pipeline, not an agent, so output is reproducible.
 - **Restraint over recall** - rarity alone is capped at medium; high needs a rule.
-- **Secure by default** - API keys with roles (fail closed), path-confined ingest, no default secrets, non-root containers.
+- **Secure by default** - API keys with roles (fail closed), path-confined ingest, no default secrets, non-root containers. The UI's server-side proxy only answers its own pages: unknown `Host` headers (DNS rebinding), cross-site requests and non-JSON POSTs are refused (`ALLOWED_HOSTS`, default `localhost:3000,127.0.0.1:3000`).
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §12 for the full list.
 

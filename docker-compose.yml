@@ -77,6 +77,8 @@ services:
       # server-side only (no NEXT_PUBLIC_): the key never reaches the browser
       BACKEND_URL: "http://backend:8000"
       BACKEND_API_KEY: "${API_KEY_ANALYST}"
+      # Host headers the UI answers to; add yours if you serve it under another name or port
+      ALLOWED_HOSTS: "${FRONTEND_ALLOWED_HOSTS:-localhost:3000,127.0.0.1:3000}"
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

@@ -1,6 +1,38 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-base: #0a0e14;
+  --color-panel: #111722;
+  --color-panel2: #1a2230;
+  --color-edge: #222c3c;
+  --color-accent: #38bdf8;
+  --color-muted: #7a8aa0;
+
+  --color-sev-low: #3b82f6;
+  --color-sev-medium: #eab308;
+  --color-sev-high: #f97316;
+  --color-sev-critical: #ef4444;
+
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 html, body { background: #0a0e14; color: #e6edf3; }
 
@@ -8,5 +40,5 @@ html, body { background: #0a0e14; color: #e6edf3; }
 ::-webkit-scrollbar-thumb { background: #222c3c; border-radius: 4px; }
 
 .card { @apply bg-panel border border-edge rounded-lg; }
-.btn { @apply bg-panel2 border border-edge rounded px-3 py-1.5 text-sm hover:border-accent transition; }
+.btn { @apply bg-panel2 border border-edge rounded-sm px-3 py-1.5 text-sm hover:border-accent transition; }
 .pill { @apply text-xs px-2 py-0.5 rounded-full font-medium; }
