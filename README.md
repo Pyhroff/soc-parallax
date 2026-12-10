@@ -1,12 +1,10 @@
 # SOC PARALLAX
 
-**Cyber Behavioral Intelligence Platform** - learns per-entity behavioral
-baselines, scores anomalies with a fully *attributable* risk score, maps them to
-MITRE ATT&CK, correlates them into incidents in a memory graph, and explains
-*why* something is suspicious in grounded, analyst-grade language.
-
-> Not a SIEM. Not a log viewer. SOC PARALLAX answers *what is happening*,
-> *what happened before*, and *what is likely to happen next* - and shows its work.
+A detection pipeline for Windows and Sysmon telemetry. It learns per-user and
+per-host baselines, scores anomalies with a risk score where every point traces
+to a named signal, maps detections to MITRE ATT&CK from a versioned rulebook,
+groups them into incidents in a Neo4j graph, and writes a short summary with a
+local LLM that is checked against the evidence before it is shown.
 
 [![tests](https://github.com/Pyhroff/soc-parallax/actions/workflows/test.yml/badge.svg)](https://github.com/Pyhroff/soc-parallax/actions/workflows/test.yml)
 ![stack](https://img.shields.io/badge/stack-FastAPI%20%7C%20Neo4j%20%7C%20Next.js-blue)
@@ -19,43 +17,39 @@ MITRE ATT&CK, correlates them into incidents in a memory graph, and explains
 
 ---
 
-## Why this exists
+## Design goals
 
-Most detection demos are black boxes: "the model flagged it." SOC PARALLAX is a
-**glass box** - every point of a risk score traces to a named signal, every
-MITRE mapping comes from a versioned rulebook (not an LLM guess), and every
-generated narrative passes an **anti-hallucination check** before it's shown.
+Every point of a risk score traces to a named, weighted signal
+(`score = Σ(weight × signal)`), ATT&CK mappings come from a versioned YAML
+rulebook rather than a model, and generated summaries are checked against the
+evidence before they are shown.
 
-## Why this matters
-
-False-positive fatigue is why most anomaly detectors get ignored, so this project is built around restraint:
-a baseline anomaly alone can never exceed medium severity, a new user or host with no history produces no
-rarity signal at all, and high or critical severity requires a contextual rule to have fired. The first version
-of this project did not behave that way (it flagged every unseen entity as critical and reported 53% detection
-on that basis); the audit that found it, and the corrected numbers, are in [`docs/EVALUATION.md`](docs/EVALUATION.md).
-Every score still traces to named, weighted signals (`score = Σ(weight × signal)`), ATT&CK mappings come from a
-versioned YAML rulebook rather than a model, and generated narratives are checked against the evidence before
-they are shown.
+The scoring is built to avoid alert fatigue: a baseline anomaly alone can never
+exceed medium severity, a new user or host with no history produces no rarity
+signal, and high or critical severity requires a contextual rule to have fired.
+The first version did not work this way. It flagged every unseen entity as
+critical and reported 53% detection on that basis. The audit that found this,
+and the corrected numbers, are in [`docs/EVALUATION.md`](docs/EVALUATION.md).
 
 The published evaluation is deliberately a detection-quality study, not a production-accuracy claim. The attack corpus contains lab telemetry, 16.5% of files currently parse to zero events, and the benign set is synthetic. See [`docs/EVALUATION.md`](docs/EVALUATION.md) before interpreting the headline numbers.
 
-## What's built (the vertical slice)
+## What's built
 
 | Module | Status | What it does |
 |--------|--------|--------------|
 | Ingest pipeline | Built | Sysmon/EVTX, Windows Event, JSON/ECS, CSV → unified event schema |
 | Behavioral baselines | Built | Per-user/host histograms; smoothed rarity, ignored until 50 observations |
 | Detection + MITRE | Built | Attributable signals, YAML ATT&CK rulebook |
-| Narrative intelligence | Built | Local LLM (Ollama) narratives with a grounding guard |
-| Organizational memory graph | Built | Neo4j entities/edges, per-host process nodes; host exposure (not attribution), shared-technique clustering |
+| Narratives | Built | Local LLM (Ollama) summaries with a grounding guard |
+| Memory graph | Built | Neo4j entities/edges, per-host process nodes; host exposure (not attribution), shared-technique clustering |
 | Investigation workflow | Built | Fixed (non-agentic) LangGraph pipeline: collect→baseline→mitre→correlate→narrate |
-| SOC command center | Built | Next.js dark UI: Overview, Incidents, Graph, Investigations, Predictions |
-| Threat evolution predictor | Partial | Counts of which technique was observed after which (not a predictive model) |
+| Dashboard | Built | Next.js UI: Overview, Incidents, Graph, Investigations, Predictions |
+| Technique sequences (Predictions page) | Partial | Counts which technique was observed after which; not a predictive model |
 
-### Roadmap (designed for, not yet built)
-Attack Genome similarity engine · Kafka streaming ingest · OpenSearch full-text ·
-multi-tenant isolation · Attack Replay step-through · Kubernetes deploy. See
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1 for why each is deferred.
+Not built yet: attack-pattern similarity search, Kafka streaming ingest,
+OpenSearch full-text search, multi-tenant isolation, incident replay and a
+Kubernetes deployment. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §1 explains
+why each was deferred.
 
 ---
 
@@ -133,13 +127,19 @@ pytest            # parsers, scorer (TP + FP), grounding guard, rulebook
 
 ### Reproduce the evaluation
 
-### Detection-evaluation demo
+```bash
+python scripts/generate_demo_data.py
+python scripts/metrics.py --train data/samples/normal/baseline_normal.json \
+    --heldout-known data/samples/normal/heldout_known.json \
+    --heldout-unseen data/samples/normal/heldout_unseen.json \
+    --attack /path/to/EVTX-ATTACK-SAMPLES --json out.json
+```
 
 ![terminal demo: scripts/metrics.py on the bundled synthetic data](docs/assets/demo.svg)
 
-_Real output of `scripts/metrics.py` on the bundled **synthetic** demo data (`scripts/generate_demo_data.py`, deterministic). Not a quality claim; see [`docs/EVALUATION.md`](docs/EVALUATION.md) for the real-corpus numbers._
-
-See [`docs/EVALUATION.md`](docs/EVALUATION.md) for the method, results and limits.
+_Output of `scripts/metrics.py` on the bundled synthetic demo data. This is not a
+quality claim; the real-corpus method, results and limits are in
+[`docs/EVALUATION.md`](docs/EVALUATION.md)._
 
 ## Project layout
 
@@ -151,7 +151,7 @@ docs/       ARCHITECTURE.md, DETECTIONS.md, EVALUATION.md, API.md
 data/       sample datasets (provenance in data/README.md)
 ```
 
-## Design decisions worth defending
+## Design decisions
 
 - **Rule-based MITRE mapping**, not LLM — the repository maintains a reviewed subset of ATT&CK mappings; it is not a copy of the live ATT&CK catalog.
 - **Attributable scoring** - `score = Σ(weight × signal)`, every point traceable.
